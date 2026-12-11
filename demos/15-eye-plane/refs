@@ -1,0 +1,4 @@
+# A: upstream master at #537
+# B: pr-15, transform GL_EYE_PLANE by the inverse transpose
+REF_A=c32ca4a966f8d9bb846d02c6c59f2b5689b94825
+REF_B=e8c8276cbb45ce723fff921bd49a2ed9869f0e97
