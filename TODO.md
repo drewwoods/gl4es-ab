@@ -140,6 +140,22 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
   units on drivers that run mediump as fp16 (NVIDIA, radeonsi, mobile GPUs).
   Making the whole vertex shader highp needs care: uniforms shared with the
   fragment shader must keep matching precision.
+- **A 2D texture's own mipmap levels are replaced.** `realize_textures`
+  calls glGenerateMipmap at the first draw even if the program has loaded
+  every level itself, whether it set the filter before or after them. A 64x64
+  texture at 200 with its smaller levels at 100, drawn 5 px wide, reads 200 in
+  Chrome and natively on Mesa iris; Apple and Mesa give 100. The call also
+  goes to whichever unit the driver is on, not always the texture's (PR14
+  fixes that part). glTexImage2D sets `mipmap_done` at the last level only if
+  `mipmap_need` is already set, which it isn't before the first draw. Dropping
+  that condition gave 100 in Chrome, tried on PR14 and PR18 together. PR14
+  does it for 3D textures; for 2D it affects every program that loads its own
+  levels, so it needs its own PR and a gl-repl A/B.
+- **PR14 and PR19 conflict** in `realize_textures`: both choose a unit's
+  texture from its own enables and leave cube maps out of the mipmap
+  generation. Whichever lands second needs a rebase. PR19 on PR14 still adds
+  the `bound_changed` update when a cube map is bound: without it, only the
+  first of several on a unit gets its filter.
 - **Dead Travis badge in README.md.** Line 6 links
   `https://api.travis-ci.org/ptitSeb/gl4es.png`, which hasn't loaded since
   travis-ci.org shut down in 2021. Remove the line, as a tiny standalone PR.
