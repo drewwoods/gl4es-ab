@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: c32ca4a9 upstream master (#537)
+# B: c02ec205 "Fix the y component of cross3" (pr-17)
+REF_A=c32ca4a966f8d9bb846d02c6c59f2b5689b94825
+REF_B=c02ec2051779716997d8d42f1671650a513cc924
