@@ -1,0 +1,6 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: 9e004f75 upstream master (#533, PR10, merged), which pr-14 builds on
+# B: f0065e5a "Keep a program's own mipmap levels for cube maps and 3D textures" (pr-14),
+#    after the GL_TEXTURE_3D and eye-linear q commits
+REF_A=9e004f7518b48d806aa929816b4a506ecca13dbf
+REF_B=f0065e5af60892c6259e1f8066459d0eeb7918ec
