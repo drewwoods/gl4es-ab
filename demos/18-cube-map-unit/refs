@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: c32ca4a9 upstream master (#537)
+# B: eea7b8b5 "Bind cube maps to the active texture unit" (pr-18)
+REF_A=c32ca4a966f8d9bb846d02c6c59f2b5689b94825
+REF_B=eea7b8b529735d70e0ee9d7e9653b42f5b2b8b37
