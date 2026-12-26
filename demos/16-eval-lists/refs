@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: c32ca4a9 upstream master (#537), the base of pr-16
+# B: d148201d "Record evaluator meshes in display lists" (pr-16)
+REF_A=c32ca4a966f8d9bb846d02c6c59f2b5689b94825
+REF_B=d148201da4d1ef06939c32c13670d982683d5760
