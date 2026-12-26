@@ -29,7 +29,7 @@ double ab_now_ms(void);
 /* One status line under the canvas (web) or on stdout (native). */
 void ab_report(const char *fmt, ...);
 /* Text at window pixel (x, y), bottom-left, in the current colour. Upper
- * case, digits 0-3 and ( ) = - : , . / only; 12 px per character. Leaves
+ * case, digits and ( ) = - : , . / only; 12 px per character. Leaves
  * the matrix mode as GL_MODELVIEW and the raster position after the text. */
 void ab_label(int x, int y, const char *s);
 /* The same, for a viewport of vw x vh other than the default AB_W x AB_H. */
