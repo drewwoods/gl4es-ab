@@ -161,6 +161,14 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
   travis-ci.org shut down in 2021. Remove the line, as a tiny standalone PR.
   Ask ptitSeb whether `.travis.yml` should go too. GitHub Actions with a
   new badge would be a bigger proposal, so raise it in an issue first.
+- **PR14 and PR25 conflict** in `gl4es_glTexParameterfv`: PR14 has PR25's fix as
+  a part of its 3D textures. Keep either side.
+- **`quarter_pixel` reads 4 of its 16 pixels** for 565 and 5551 textures (its
+  loops end at `ii<4`) and averages 12 uninitialized ones. Only `LIBGL_SHRINK`
+  modes that quarter a texture use it. From reading the code, not run.
+- **565 to 8 bits per color comes out dark.** `remap_pixel` reads red and blue as
+  `x*2/63`, so a full 31 becomes 251, not 255. PR23 fixes the same in the
+  mipmaps. From reading the code, not run.
 
 ## gl4es-ab harness
 

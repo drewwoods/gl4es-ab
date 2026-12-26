@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: 69345b01 "Allow a color attachment without the hardware test" (pr-26)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=69345b01fb7075a7f043216f8fcb5c7204ddd959
