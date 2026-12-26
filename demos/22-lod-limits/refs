@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: a7f371f4 "Pass GL_TEXTURE_MIN_LOD and GL_TEXTURE_MAX_LOD to GLES 3.0" (pr-22)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=a7f371f442c2b644681a3dc778e402c6e4882196
