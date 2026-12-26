@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: b270a8e0 "Apply texture parameters that change between two draws" (pr-25)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=b270a8e0c61a4346ec51f64c2fa92c8a9535e46f
