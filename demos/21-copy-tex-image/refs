@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: be6a9f95 "Remember the texture that glCopyTexImage2D creates" (pr-21)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=be6a9f9551ab2ff4f71a27636825c581150303c3
