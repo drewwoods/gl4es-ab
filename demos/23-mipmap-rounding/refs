@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: 5b07488f "Keep generated mipmaps of 565 textures from turning green" (pr-23)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=5b07488ff92d5c8e493e1919fa7428904c5bee0a
