@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: dc7ba5b2 "Upload generated mipmaps with an unpack alignment of 1" (pr-24)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=dc7ba5b242579d4c4d3e596009bf1b9161689642
