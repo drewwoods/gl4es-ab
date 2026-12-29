@@ -82,11 +82,11 @@
 <body class="">
 <main>
   <h1>11 · The deferred accumulation buffer</h1>
-  <div class="refs">A = original, 32af704157 · B = patched, 0eb0233a0d</div>
+  <div class="refs">A = original, 32af704157 · B = patched, 5f37055b9e</div>
   <div class="source">Demo source: <a href="https://github.com/drewwoods/gl4es-ab/tree/main/demos/11-accum-deferred-return">demos/11-accum-deferred-return</a> (<a href="https://github.com/drewwoods/gl4es-ab/blob/main/demos/11-accum-deferred-return/main.c">main.c</a>, <a href="https://github.com/drewwoods/gl4es-ab/blob/main/demos/11-accum-deferred-return/README.md">README.md</a>, <a href="https://github.com/drewwoods/gl4es-ab/blob/main/demos/11-accum-deferred-return/refs">refs</a>) · <a href="https://github.com/drewwoods/gl4es-ab/tree/main/harness">harness</a></div>
   <div class="ab">
     <figure><figcaption>A · original <code>32af704157</code></figcaption><iframe src="a/index.html" title="A (original)"></iframe></figure>
-    <figure><figcaption>B · patched <code>0eb0233a0d</code></figcaption><iframe src="b/index.html" title="B (patched)"></iframe></figure>
+    <figure><figcaption>B · patched <code>5f37055b9e</code></figcaption><iframe src="b/index.html" title="B (patched)"></iframe></figure>
   </div>
   <section class="timing">
     <div class="head">
@@ -179,9 +179,9 @@ glAccum(GL_RETURN, 2.5f);</code></pre></div>
 <p>A is <a href="https://github.com/drewwoods/gl4es/commit/32af704157d2ebd8abad22443670257eb9fb2f41"><code>32af704157</code></a> src/gl: Add TODOs for accumulation-buffer gaps</p>
 <p>B adds these commits:</p>
 <ol>
-<li><a href="https://github.com/drewwoods/gl4es/commit/0eb0233a0dc4e7e416f151c7c9edcfc6eeface61"><code>0eb0233a0d</code></a> src/gl: Defer GL_LOAD and GL_ACCUM to GL_RETURN</li>
+<li><a href="https://github.com/drewwoods/gl4es/commit/5f37055b9e067e9cdde1cf3a784fd7b2f662dbad"><code>5f37055b9e</code></a> src/gl: Defer GL_LOAD and GL_ACCUM to GL_RETURN</li>
 </ol>
-<p><a href="https://github.com/drewwoods/gl4es/compare/32af704157d2...0eb0233a0dc4">Full diff A...B on GitHub</a></p>
+<p><a href="https://github.com/drewwoods/gl4es/compare/32af704157d2...5f37055b9e06">Full diff A...B on GitHub</a></p>
   </section>
   <div class="notes">
     A and B are separate pages because each links its own gl4es build, and
