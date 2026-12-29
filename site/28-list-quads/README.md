@@ -41,11 +41,12 @@ are identical, and 1 px from Mesa's GL.
 
 A separate test draws 101 lists and compares each with drawing the same thing
 directly: all primitives, from `glBegin`, `glDrawArrays` and
-`glDrawElements`. In Chrome B fixes 12 of A's 21 failures. The other 9 are two
-other bugs, listed in TODO.md.
+`glDrawElements`. In Chrome B fixes 12 of A's 21 failures. Six more are strips
+of a single quad (PR29, demo 29), and three are stippled line loops (TODO.md).
 
 Natively on Linux, A crashes when it exits: gl4es frees lists that have
-buffers after its state is gone. B still can, with other lists (TODO.md).
+buffers after its state is gone. B still can, with other lists. PR30 fixes
+that.
 
 ## The frame time
 
