@@ -1,8 +1,8 @@
 # Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
-# A: 0eb0233a PR11's tip (pr-11-accum-deferred-return), which PR12 builds on
-# B: 14c06185 "Snapshot only the scissor box for a deferred accumulation batch"
-REF_A=0eb0233a0dc4e7e416f151c7c9edcfc6eeface61
-REF_B=14c061854eaded92a63bb48f8fddb8c345e5a71b
+# A: 5f37055b PR11's tip (pr-11-accum-deferred-return), which PR12 builds on
+# B: cf777b31 "Snapshot only the scissor box for the accumulation buffer"
+REF_A=5f37055b9e067e9cdde1cf3a784fd7b2f662dbad
+REF_B=cf777b31b711c0477bb666491453e82b5916d39d
 # The desktop GL reference needs an accumulation buffer, which a framebuffer
 # object doesn't have: on macOS it draws into an off-screen window instead.
 ACCUM=1
