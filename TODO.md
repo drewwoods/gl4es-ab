@@ -169,6 +169,24 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
 - **565 to 8 bits per color comes out dark.** `remap_pixel` reads red and blue as
   `x*2/63`, so a full 31 becomes 251, not 255. PR23 fixes the same in the
   mipmaps. From reading the code, not run.
+- **PR11 and PR12, from a review before they're proposed.** 43 checks in
+  Chrome with known results: PR10 passes all, PR11 fails two, PR12 one. PR13
+  has the same code for the second and third.
+  - PR11: GL_RETURN under a different scissor box than the batch's draws into
+    the program's viewport instead of the whole window. The commit of the
+    batch comes after `pushViewport`, and its `popViewport` restores the
+    program's viewport; they don't nest. PR12 fixes it by accident.
+  - PR11 and PR12: in the same case GL_RETURN ignores glColorMask, because the
+    commit sets the mask to all true first.
+  - PR12: with scissor boxes of different sizes in a frame, the snapshot
+    textures are deleted and made again each time. Two boxes, 8 passes each:
+    4.7 ms, against 2.2 ms on PR11 and 2.7 ms on PR10.
+  - Tried on PR11, all three fixed: textures of the window's size, only the
+    scissor box copied, to its own place in them; the commit before
+    `pushViewport`; the mask set and restored with the driver's glColorMask.
+    43 of 43 pass, and the two boxes take 2.3 ms.
+  - PR11 and PR12 don't speed up glClear(GL_ACCUM_BUFFER_BIT) followed by
+    GL_ACCUMs, only batches that start with GL_LOAD.
 - **A quad strip of one quad isn't drawn.** `adjust_vertices` in `gl4es.c`
   tests `nb>4` for GL_QUAD_STRIP, where its comment says "at least 4". With 4
   vertices nothing appears, in a display list or not. Seen in Chrome; Apple's
