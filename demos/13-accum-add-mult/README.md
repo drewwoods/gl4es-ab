@@ -10,8 +10,8 @@ program couldn't fade, brighten or offset what it had accumulated: demo
 |---|---|
 | Implement GL_ADD and GL_MULT for the accumulation buffer | `GL_MULT` scales the weights of a pending deferred batch (`GL_LOAD`, then `GL_ACCUM`s, kept until `GL_RETURN` by PR11), or else blends a quad of the constant value into the buffer as dst × value. `GL_ADD` commits a pending batch, then blends the constant in as dst + value, subtracting for a negative value |
 
-A is PR12's tip: PR10 plus gl-repl's deferred-return and deferred-scissor
-patches, which PR11 and PR12 bring upstream first.
+A is PR12's tip: PR10 plus PR11 and PR12, which bring gl-repl's
+deferred-return and deferred-scissor patches upstream first, with fixes.
 
 ## What the page shows
 
@@ -49,5 +49,5 @@ batch. Chrome and Mesa iris both get the half-float buffer.
 ## The frame time
 
 B does work A skips: the trail's 8 `GL_MULT` quads, and in each `GL_ADD`
-panel, committing the batch and a quad. In Chrome A takes 6.64 ms and B
-7.33 ms; natively on Mesa iris, 7.0 and 9.8 ms.
+panel, committing the batch and a quad. In Chrome A takes 3.5 ms and B
+4.0 ms; natively on Mesa iris, 7.5 and 8.9 ms.
