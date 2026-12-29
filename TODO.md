@@ -21,8 +21,8 @@ merge and drop the patches it carries.
 | color-material-face | #521, merged | |
 | point-smooth, point-size-batch | #522, merged | same code, plus a comment commit (TODOs) and the highp fix below, both new to gl-repl |
 | accum-fbo | PR10 (`pr-10-accum`, 32af7041: rebased onto bc4314d8 after #531, patch-identical), next | **diverges**: drops the stray `names.txt` the patch adds, braces the probe's SHUT_LOGD if/else (gcc 14 -Wdangling-else: the else bound to SHUT_LOGD's inner if), then three new commits: `glClearAccum` clamps to [-1, 1] and `glGetIntegerv(GL_ACCUM_CLEAR_VALUE)` maps [-1, 1] onto [-INT_MAX, INT_MAX]; the RGBA16F probe no longer samples the texture it draws into (WebGL rejects the feedback loop, so in Chrome the buffer was always RGBA8 and `GL_ACCUM_RED_BITS` read 8; visible to gl-repl only where its deferred path falls back to the FBO); TODO comments (under Known gaps). Demo 10 with B1 (PR10 plus gl-repl's other four patches) is pixel-identical to PR10 alone. gl-repl A/B on 2026-10-27 (B1 = e3acd7c6; B2 = c779d056, PR10 without the deferred patches): no oracle regressions in either; the standard catalog (accumulation off) unchanged, 0 of 43; with 16 passes, B1 pixel-identical to gl-repl on all 43 AA and 12 Blur and Blur Cam captures, B2 different only at quantization (at most 889 px over 2.5 levels, peak 13), the RGBA16F FBO sum against the deferred shader sum; `GL_ACCUM_RED_BITS` 8 on gl-repl, 16 on B1 and B2. FPS (headless Chrome, Metal on M2, 16 passes, 3 to 5 runs): B1 equal to gl-repl within noise; B2 5-9% slower in every effect (logo AA 27.47 against 30.22, -9.1% or +3.3 ms/frame; cube AA -6.2%, Blur -7.9%, Blur Cam -5.1%), its best run below gl-repl's worst |
-| accum-deferred-return, accum-deferred-scissor | PR11 (`pr-11-accum-deferred-return`, 0eb0233a), prepared; PR12 (`pr-12-accum-deferred-scissor`, 14c06185), not yet prepared. Both on PR10's 32af7041, with the commit messages from the cloud session's `claude/pr10-p13-delayed-accum-l2g0ag` (same code; trailers changed to Assisted-by, PR11's llvmpipe figure replaced by demo 11's Chrome measurement). **Diverges** from gl-repl's deferred-return: its first realize_accumenv call goes after PR10's probe bind-0 line, and the multisample TODO moved into `accum_snapshot()`. Demo 11 (A = PR10): B equals A against Apple; the deferred panels differ from A by at most 1 level; about 8% faster CPU time in Chrome | performance only; follow-up PRs after PR10. deferred-return conflicts with PR10 at the probe: its `realize_accumenv(a, a->program, a->uscale, 0.f)` goes after PR10's `gles_glBindTexture(GL_TEXTURE_2D, 0)` (resolved in cc25f3d0); scissor and the other patches apply cleanly. gl-repl measured +9.05% and +4.08% FPS (2026-08-24), but that baseline's FBO was RGBA8 in Chrome (the probe bug above). Against PR10's RGBA16F (2026-10-27), together they're worth 5-9% (+2.5 to 4 ms/frame on M2; see the accum-fbo row) |
-| (new) accum-add-mult | PR13 (`pr-13-accum-add-mult`, 2abbd976, on PR12), prepared | **new code, not in gl-repl**: GL_ADD and GL_MULT, which gl-repl's accum-fbo leaves as TODO ("unused by the fixed-function apps hosted so far"). GL_MULT scales a pending deferred batch's weights, else blends a constant quad (dst × value); GL_ADD commits a pending batch, then blends the quad as dst + value, reverse-subtracting for a negative value. Changes gl-repl only where a program calls GL_ADD or GL_MULT. Demo 13: B matches Apple to the pixel in Chrome and natively on Mesa iris's GLES (A: 71,412 px). Rebase onto PR11/PR12 once they're prepared |
+| accum-deferred-return, accum-deferred-scissor | PR11 (`pr-11-accum-deferred-return`, 5f37055b) and PR12 (`pr-12-accum-deferred-scissor`, cf777b31), prepared. Both on PR10's 32af7041, PR11 with the commit message from the cloud session's `claude/pr10-p13-delayed-accum-l2g0ag` (trailers changed to Assisted-by, PR11's llvmpipe figure replaced by demo 11's Chrome measurement). **Diverges** from gl-repl's deferred-return: its first realize_accumenv call goes after PR10's probe bind-0 line, and the multisample TODO moved into `accum_snapshot()`. **Fixed on 2026-12-29**, after a review; gl-repl's patches still have all three (same code): (1) GL_RETURN under a different scissor box than the batch's drew into the program's viewport, not the whole window; (2) in that case it also ignored glColorMask; (3) scissor boxes of different sizes in a frame made deferred-scissor recreate its textures each time (two boxes, 8 passes each, 1920x1200, Chrome on M2: 12.8 ms, now 7.6, PR11 10.1). PR12 is new code for (3): textures of the window's size, and only the scissor box copied, to its own place. 43 checks with known results pass on PR10 to PR13. Demo 11 (A = PR10): B equals A against Apple; the deferred panels differ from A by at most 1 level. Demo 12 (A = PR11): identical pictures; 16 passes over a quarter of a 1920x1200 window take 2.8 ms against 7.4. Neither speeds up glClear(GL_ACCUM_BUFFER_BIT) followed by GL_ACCUMs, only batches that start with GL_LOAD | performance only; follow-up PRs after PR10. deferred-return conflicts with PR10 at the probe: its `realize_accumenv(a, a->program, a->uscale, 0.f)` goes after PR10's `gles_glBindTexture(GL_TEXTURE_2D, 0)` (resolved in cc25f3d0); scissor and the other patches apply cleanly. gl-repl measured +9.05% and +4.08% FPS (2026-08-24), but that baseline's FBO was RGBA8 in Chrome (the probe bug above). Against PR10's RGBA16F (2026-10-27), together they're worth 5-9% (+2.5 to 4 ms/frame on M2; see the accum-fbo row) |
+| (new) accum-add-mult | PR13 (`pr-13-accum-add-mult`, 44c23a13, on PR12), prepared | **new code, not in gl-repl**: GL_ADD and GL_MULT, which gl-repl's accum-fbo leaves as TODO ("unused by the fixed-function apps hosted so far"). GL_MULT scales a pending deferred batch's weights, else blends a constant quad (dst × value); GL_ADD commits a pending batch, then blends the quad as dst + value, reverse-subtracting for a negative value. Changes gl-repl only where a program calls GL_ADD or GL_MULT. Demo 13: B matches Apple to the pixel in Chrome and natively on Mesa iris's GLES (A: 71,412 px). Rebased on the fixed PR11 and PR12, same code |
 | polygon-line-drawarrays, polygon-line-quad-edges, edge-flag | #524, merged | **diverges**: a new fourth commit draws every quad-strip edge whatever the edge flag, as GL does (gl-repl A/B on 2026-10-20: 0 of 43 differ, no oracle regressions; a latent fix there, since gl-repl installs glEdgeFlag as the GLU tessellator's edge-flag callback and never resets it, so a quad strip drawn under vertex outlines or hidden-line mode after a tessellation would lose its edges), and a fifth adds TODO comments only (edge-flag gaps, under Known gaps); drawarrays expansion is Emscripten-only and no longer zeroes a renderlist_t per draw (both invisible to gl-repl, which is web-only); edge-flag drops the `gl4es_edgeflag_test_*` hooks, so gl-repl's `packaging/web/bench/gl4es_edge_flag.c` needs another way to check the edge-flag allocation when it fast-forwards: only `test_fill_prebegin_capacity` uses the hooks; plan is to drop its capacity assertion and keep the coverage check (user decides at the fast-forward). gl-repl A/B with its remaining stack on PR07: 0 of 43 catalog examples differ, no oracle regressions |
 | polygon-offset-line | #525, merged | **diverges**: a second commit adds TODO comments only (four gaps, under Known gaps); factor/units live in `glstate` instead of the `gl4es_mirror_polygon_offset_*` globals, the startup glGetError drain is bounded (16 tries), and its glLineWidth hunk and `gl4es_mvp_load_identity()` moved to PR09 (combined code after PR09 is unchanged); none of it is visible to gl-repl. gl-repl A/B (with PR09): 0 of 43 catalog examples differ from gl-repl's patch |
 | line-width-quads | PR09 (`pr-09-line-width`, e83e92d7: rebased onto c1d7d014 after #525 to #530, then subjects reworded and comments edited), next | gl-repl's code as its first commit (plus PR08's moved glLineWidth hunk), then **two new commits**: wide lines widened along the minor axis as GL specifies (visible in gl-repl: diagonal wide lines get thinner, ends axis-aligned), and quads used only where the driver's largest width is 1 (invisible on the web). gl-repl A/B on 2026-10-15 (B = PR09 tip plus the accum patches): no oracle regressions, render bench unchanged; commit 1 alone is pixel-identical to gl-repl's patch (0 of 43); the tip changes 27 of 43 examples, all from commit 2: diagonal wide lines thinner by about cos(angle) (0.83 measured against 0.87 expected on the logo's 30° outline), horizontal and vertical lines unchanged. Example 3's red X axis is coplanar with the disc, so its depth tie flips; neither is more correct. Port note from PR07 still applies: it didn't apply on top of PR07: its `} /* !wide_drew */` closing brace in listdraw.c must now go just before PR07's `if (use_line_arrays && line_arrays == &transient_line_arrays)` guard around `clear_line_arrays()`, so the clear stays outside the wide-line block; regenerate gl-repl's patch with that when it moves past PR07 |
@@ -169,28 +169,6 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
 - **565 to 8 bits per color comes out dark.** `remap_pixel` reads red and blue as
   `x*2/63`, so a full 31 becomes 251, not 255. PR23 fixes the same in the
   mipmaps. From reading the code, not run.
-- **PR11 and PR12, from a review before they're proposed.** 43 checks in
-  Chrome with known results: PR10 passes all, PR11 fails two, PR12 one. PR13
-  has the same code for the second and third.
-  - PR11: GL_RETURN under a different scissor box than the batch's draws into
-    the program's viewport instead of the whole window. The commit of the
-    batch comes after `pushViewport`, and its `popViewport` restores the
-    program's viewport; they don't nest. PR12 fixes it by accident.
-  - PR11 and PR12: in the same case GL_RETURN ignores glColorMask, because the
-    commit sets the mask to all true first.
-  - PR12: with scissor boxes of different sizes in a frame, the snapshot
-    textures are deleted and made again each time. Two boxes, 8 passes each:
-    4.7 ms, against 2.2 ms on PR11 and 2.7 ms on PR10.
-  - Tried on PR11, all three fixed: textures of the window's size, only the
-    scissor box copied, to its own place in them; the commit before
-    `pushViewport`; the mask set and restored with the driver's glColorMask.
-    43 of 43 pass, and the two boxes take 2.3 ms.
-  - PR11 and PR12 don't speed up glClear(GL_ACCUM_BUFFER_BIT) followed by
-    GL_ACCUMs, only batches that start with GL_LOAD.
-- **A quad strip of one quad isn't drawn.** `adjust_vertices` in `gl4es.c`
-  tests `nb>4` for GL_QUAD_STRIP, where its comment says "at least 4". With 4
-  vertices nothing appears, in a display list or not. Seen in Chrome; Apple's
-  GL draws it. One character, its own PR.
 - **Stippled line loops in a display list** don't match the same loops drawn
   directly, in Chrome, before and after PR28. Not looked into further.
 - **Vertices from glBegin in a display list are uploaded on every call.** Since
@@ -212,10 +190,13 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
     display lists either (from reading the code).
   - glEvalCoord2 in a list is evaluated while compiling, so the map has to
     be enabled then.
-- **Crash at exit with display lists alive.** `close_gl4es` frees the lists,
-  and for one whose indices are in a buffer `deleteSingleBuffer` reads
-  `glstate`, which is NULL by then. Seen natively with ASan, before and after
-  PR16. Demo 28's A crashes this way on Linux without ASan too, so
+- **PR30 (`pr-30`, 4c3b0a9f) has no demo**: it fixes crashes at exit, and a
+  web page doesn't exit. `close_gl4es` sets `glstate` to NULL and then frees
+  things that read it: display lists with a buffer, and merged glBegin quads
+  that weren't drawn yet. Of 24 ways to exit (six kinds of drawing, each in a
+  list that was called, in one that wasn't, drawn directly, and in a list
+  still being compiled), master crashes in 4 natively on Mesa iris and PR30 in
+  none, also with ASan. To see it: demo 28's A crashes at exit on Linux, so
   `build.sh 28-list-quads native` stops before its timings.
 
 ## gl4es-ab harness
@@ -231,3 +212,7 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
   20 s. A paused side keeps its last frame, so freezing or hovering a
   native reference in that time compares a stale frame of an animated
   demo. Static demos (01-09) don't show it.
+- The native comparison on the pages reads the canvas through a 2D canvas,
+  which divides the color by alpha. Demo 13's ADD -0.2 panel leaves alpha at
+  0.6, so its page reports 10,836 px against Apple's GL where there are none.
+  Multiplying by alpha again in `pixelsOf` (`ab.html`) should fix it.
