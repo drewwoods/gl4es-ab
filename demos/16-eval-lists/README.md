@@ -36,8 +36,8 @@ The normals of the train are a map of their own, not `GL_AUTO_NORMAL`, which
 is wrong on both sides without PR17 (demo 17).
 
 Both sides have another bug in Chrome: quads that share a `glBegin` in a
-display list disappear (TODO.md). The train's boxes have a `glBegin` for each
-face, which avoids it.
+display list disappear (PR28, demo 28). The train's boxes have a `glBegin` for
+each face, which avoids it.
 
 ## Against native desktop GL
 

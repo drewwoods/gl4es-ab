@@ -1,0 +1,5 @@
+# Default A/B for build.sh and crashtest.sh: full SHAs in $GL4ES_REPO.
+# A: afa2a346 upstream master (#539)
+# B: 3ffe0259 "Draw quads from glBegin in display lists on Emscripten" (pr-28)
+REF_A=afa2a3466a91b6e84c284e95e7586107c4cbd869
+REF_B=3ffe02595508844053b7210261c59849d84fbd5a

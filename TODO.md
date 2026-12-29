@@ -169,16 +169,17 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
 - **565 to 8 bits per color comes out dark.** `remap_pixel` reads red and blue as
   `x*2/63`, so a full 31 becomes 251, not 255. PR23 fixes the same in the
   mipmaps. From reading the code, not run.
-- **Quads in display lists disappear in Chrome.** A list with two or more
-  quads in one glBegin draws nothing and raises GL_INVALID_OPERATION
-  ("Vertex buffer is not big enough"); one quad per glBegin is fine. It's on
-  upstream master too. glBegin sets `use_vbo_array = 2`, so the
-  vertices stay in client memory, but `draw_renderlist` puts the list's
-  indices in a buffer. GLES allows that mix; Emscripten's FULL_ES2 sizes its
-  copy of the vertices from client-side indices, and gets 0. Tried: also
-  leave the indices in client memory when `use_vbo_array==2 &&
-  !list->vbo_array`. All 13 quad cases then draw, and PR16's tests still
-  pass. One line, its own PR. Demo 16 avoids the bug.
+- **A quad strip of one quad isn't drawn.** `adjust_vertices` in `gl4es.c`
+  tests `nb>4` for GL_QUAD_STRIP, where its comment says "at least 4". With 4
+  vertices nothing appears, in a display list or not. Seen in Chrome; Apple's
+  GL draws it. One character, its own PR.
+- **Stippled line loops in a display list** don't match the same loops drawn
+  directly, in Chrome, before and after PR28. Not looked into further.
+- **Vertices from glBegin in a display list are uploaded on every call.** Since
+  dfd54c5b glBegin sets `use_vbo_array = 2`, also while compiling, so
+  `list2VBO` never puts them in a buffer. PR28 keeps it that way. Leaving the
+  flag at 0 while compiling would use a buffer again. From reading the code,
+  not tried.
 - **Evaluators, besides PR16.** Each checked in Chrome against Apple's GL,
   except as noted:
   - After a mesh with GL_MAP2_COLOR_4 or evaluated normals, drawn directly,
@@ -195,8 +196,9 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
     be enabled then.
 - **Crash at exit with display lists alive.** `close_gl4es` frees the lists,
   and for one whose indices are in a buffer `deleteSingleBuffer` reads
-  `glstate`, which is NULL by then (going by the fault address). Seen natively
-  with ASan, before and after PR16.
+  `glstate`, which is NULL by then. Seen natively with ASan, before and after
+  PR16. Demo 28's A crashes this way on Linux without ASan too, so
+  `build.sh 28-list-quads native` stops before its timings.
 
 ## gl4es-ab harness
 
