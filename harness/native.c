@@ -25,8 +25,12 @@
 #include <OpenGL/OpenGL.h>
 #include <OpenGL/glext.h>
 #else
+#ifdef AB_ACCUM
+#include <GL/glx.h>
+#else
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
+#endif
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -86,6 +90,57 @@ static void make_context(int win_x)
                                  GL_RENDERBUFFER_EXT, rb[1]);
     if (glCheckFramebufferStatusEXT(GL_FRAMEBUFFER_EXT) != GL_FRAMEBUFFER_COMPLETE_EXT)
         die("framebuffer");
+    glViewport(0, 0, AB_W, AB_H);
+}
+
+static int pump_events(void) { return 1; }
+#elif defined(AB_ACCUM)
+static Display *x_dpy;
+static GLXPbuffer glx_pbuf;
+
+static void die(const char *what)
+{
+    fprintf(stderr, "%s failed\n", what);
+    exit(1);
+}
+
+/* Desktop GL reference with an accumulation buffer (refs: ACCUM=1): EGL
+ * configs never have one, so use GLX on $DISPLAY with a pbuffer. */
+static void make_context(int win_x)
+{
+    if (win_x >= 0) {
+        fprintf(stderr, "--window isn't supported with AB_ACCUM\n");
+        exit(1);
+    }
+    if (!(x_dpy = XOpenDisplay(NULL))) {
+        fprintf(stderr, "cannot open X display (DISPLAY=%s)\n", getenv("DISPLAY"));
+        exit(1);
+    }
+    static const int fb_attr[] = {
+        GLX_DRAWABLE_TYPE, GLX_PBUFFER_BIT,
+        GLX_RENDER_TYPE, GLX_RGBA_BIT,
+        GLX_RED_SIZE, 8, GLX_GREEN_SIZE, 8, GLX_BLUE_SIZE, 8, GLX_ALPHA_SIZE, 8,
+        GLX_DEPTH_SIZE, 24, GLX_STENCIL_SIZE, 8,
+        GLX_ACCUM_RED_SIZE, 16, GLX_ACCUM_GREEN_SIZE, 16,
+        GLX_ACCUM_BLUE_SIZE, 16, GLX_ACCUM_ALPHA_SIZE, 16,
+        None };
+    int n = 0;
+    GLXFBConfig *cfgs = glXChooseFBConfig(x_dpy, DefaultScreen(x_dpy), fb_attr, &n);
+    if (!cfgs || n < 1) {
+        fprintf(stderr, "no GLX config with an accumulation buffer\n");
+        exit(1);
+    }
+    static const int pb_attr[] = {
+        GLX_PBUFFER_WIDTH, AB_W, GLX_PBUFFER_HEIGHT, AB_H, None };
+    glx_pbuf = glXCreatePbuffer(x_dpy, cfgs[0], pb_attr);
+    if (!glx_pbuf)
+        die("glXCreatePbuffer");
+    GLXContext ctx = glXCreateNewContext(x_dpy, cfgs[0], GLX_RGBA_TYPE, NULL, True);
+    XFree(cfgs);
+    if (!ctx)
+        die("glXCreateNewContext");
+    if (!glXMakeContextCurrent(x_dpy, glx_pbuf, glx_pbuf, ctx))
+        die("glXMakeContextCurrent");
     glViewport(0, 0, AB_W, AB_H);
 }
 
@@ -264,7 +319,7 @@ int main(int argc, char **argv)
         ab_frame(ft);  /* includes gl4es_pre_swap() */
         if (shot && i == frames - 1)
             write_ppm(shot);
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(AB_ACCUM)
         if (windowed)
             eglSwapBuffers(egl_dpy, egl_surf);
 #endif

@@ -286,9 +286,15 @@ build_native() {
             -DAB_SIDE="\"$(side_name $side)\"" -DAB_REF="\"$(label "$ref")\"" -DAB_SHA="\"${sha:0:10}\"" \
             "$lib" -lEGL -lX11 -ldl -lm -o "$out/$side"
     done
-    # Mesa desktop GL (compatibility profile), no gl4es: the "correct" reference
-    $cc "${flags[@]}" -DAB_SIDE="\"ref\"" -DAB_REF="\"mesa\"" -DAB_SHA="\"-\"" \
-        -DAB_DESKTOP_GL -lEGL -lOpenGL -lX11 -lm -o "$out/ref"
+    # Desktop GL (compatibility profile), no gl4es: the "correct" reference.
+    # ACCUM=1 needs an accumulation buffer, which EGL configs don't have; use GLX.
+    if [ "$(default_ref ACCUM)" = 1 ]; then
+        $cc "${flags[@]}" -DAB_SIDE="\"ref\"" -DAB_REF="\"glx\"" -DAB_SHA="\"-\"" \
+            -DAB_DESKTOP_GL -DAB_ACCUM -lGLX -lOpenGL -lX11 -lm -o "$out/ref"
+    else
+        $cc "${flags[@]}" -DAB_SIDE="\"ref\"" -DAB_REF="\"mesa\"" -DAB_SHA="\"-\"" \
+            -DAB_DESKTOP_GL -lEGL -lOpenGL -lX11 -lm -o "$out/ref"
+    fi
     [ -n "${AB_BUILD_ONLY:-}" ] && { echo "native: $out/{ref,a,b}"; return; }
     # gl4es dlopens libGLESv2 with RTLD_DEEPBIND by default; ASan refuses it.
     [ -n "${SANITIZE:-}" ] && export LIBGL_DEEPBIND=0

@@ -34,5 +34,6 @@ Mesa iris's GLES. A differs from both by 58,135 px.
 
 ## The frame time
 
-B takes longer because it draws the textures, which A doesn't: @TIME@ in Chrome,
-3.11 against 2.00 ms natively on Mesa iris. Mesa's desktop GL takes 3.62 ms.
+B takes longer because it draws the textures, which A doesn't: 4.8 to 5.3 ms
+against 4.7 to 4.9 ms in Chrome, 3.11 against 2.00 ms natively on Mesa iris.
+Mesa's desktop GL takes 3.62 ms.

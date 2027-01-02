@@ -205,9 +205,10 @@ eye-space position in highp`. It changes nothing in gl-repl's web catalog
   while the reference converted to PNG.
 - gl4es A/B natively on macOS would need a GLES2 driver: ANGLE's libEGL and
   libGLESv2 over Metal. Only the desktop-GL reference runs there now.
-- An NVIDIA reference for demo 10 needs a GLX context with an accumulation
-  buffer (EGL configs have none) and an X display on zen3 or pentiumd. Mesa
-  can't give one: none of iris's 992 GLX configs has an accumulation buffer.
+- On Linux, `ACCUM=1` demos (`10`–`13`) use a GLX pbuffer context on `$DISPLAY`
+  for the desktop GL reference (`-DAB_ACCUM`), because EGL configs never have
+  an accumulation buffer. NVIDIA's driver provides 16-bit RGBA accumulation
+  buffers; Mesa can't give one (none of iris's 992 GLX configs has one).
 - Each A/B page times both sides on load, pausing one at a time for about
   20 s. A paused side keeps its last frame, so freezing or hovering a
   native reference in that time compares a stale frame of an animated
